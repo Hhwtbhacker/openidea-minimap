@@ -5,6 +5,7 @@ English · [简体中文](https://github.com/wildcatDownstairs/openidea-minimap/
 A code minimap for [OpenIDEA](https://github.com/l0ng-ai/openidea): the whole file in its syntax colours at the
 right edge of every editor (4px per line, 2px per character), the visible area as a frame you can drag.
 
+- Shift-click the minimap to toggle between [blocks and text](docs/text-mode.png) in this panel. The mode resets when the panel reloads.
 - Click the minimap: the editor jumps to the line you clicked, centred
 - Drag the frame: the editor scrolls with it; the wheel goes to the editor
 - The visible area is always shown as a subtle translucent overlay (like PyCharm); a frame border and stronger highlight appear when hovering or dragging
