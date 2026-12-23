@@ -14,9 +14,27 @@ import {
   type Selection,
 } from "./openidea.ts";
 import { sectionHeader, type SectionHeader } from "./sections.ts";
-import { paintText } from "./text.ts";
+import { loadText } from "./text.ts";
 
 let textMode = false;
+let paintText: Awaited<ReturnType<typeof loadText>> | undefined;
+let loading = false;
+function toggleText() {
+  if (loading) return;
+  if (paintText) {
+    textMode = !textMode;
+    redraw();
+    return;
+  }
+  loading = true;
+  void loadText().then((paint) => {
+    paintText = paint;
+    textMode = true;
+    redraw();
+  }).catch((err) => console.warn("minimap: text renderer", err))
+    .finally(() => { loading = false; });
+}
+
 // 文字模式也按设备像素取整，保证非整数缩放下绘制、点击和拖动共用相同行高。
 function rowHeight() {
   const dpr = window.devicePixelRatio || 1;
@@ -235,8 +253,8 @@ function draw() {
     if (!runs.length) continue;
     // 自动换行：编辑器的折行列数拿不到，按「行宽 / 视觉行数」均分（只是近似）
     const wc = n > 1 ? Math.max(1, Math.ceil(runs[runs.length - 1]! / n)) : 0;
-    if (textMode) {
-      paintText(lines[i]!.slice(0, SCAN), xs, colors[i] ?? [], wc, maxX, (glyph, col, row, cells, color) => {
+    if (textMode && paintText) {
+      paintText(lines[i]!.slice(0, SCAN), tab, colors[i] ?? [], wc, maxX, n, (glyph, col, row, cells, color) => {
         ctx.fillStyle = color ? (dark ? color : lightColor(color, bg)) : fg;
         ctx.fillText(glyph, gx + col * charW, y + row * lineH, cells * charW);
       });
@@ -564,8 +582,7 @@ canvas.addEventListener("pointerdown", (e) => {
   const m = currentLayout();
   if (!m || !view || e.button !== 0) return;
   if (e.shiftKey) {
-    textMode = !textMode;
-    redraw();
+    toggleText();
     return;
   }
   if (!inFrame(e.offsetY)) {

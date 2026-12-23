@@ -42,6 +42,7 @@ _Install Plugin from Package File…_.
 ```
 plugin.toml        manifest
 icons/             plugin icon (light and dark)
+renderer/          Rust text layout compiled to WebAssembly for the editor panel
 web-src/           page source (TypeScript + Vite)
   main.ts          drawing and interaction
   layout.ts        minimap geometry (frame position, drag conversion)
@@ -54,14 +55,15 @@ docs/              README screenshots (not in the package)
 
 ## Build
 
-Needs Node 24 (the tests run TypeScript directly) and Yarn 4.
+Needs Node 24 (the tests run TypeScript directly), Yarn 4 and Rust with Cargo.
 
 ```bash
+rustup target add wasm32-unknown-unknown
 yarn install
 ```
 
 ```bash
-yarn build    # type check + output to web/
+yarn build    # Rust → Wasm + type check + output to web/
 ```
 
 ```bash

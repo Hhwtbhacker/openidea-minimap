@@ -37,6 +37,7 @@ Settings › Plugins › Available 里搜索 Minimap 安装；或从
 ```
 plugin.toml        清单
 icons/             插件图标（亮色、暗色）
+renderer/          用 Rust 编写的文字排版模块，编译为 WebAssembly 供面板调用
 web-src/           页面源码（TypeScript + Vite）
   main.ts          绘制和交互
   layout.ts        缩略图几何（视口框位置、拖动换算）
@@ -49,14 +50,15 @@ docs/              README 里的截图（不进插件包）
 
 ## 构建
 
-需要 Node 24（测试直接跑 TS）和 Yarn 4。
+需要 Node 24（测试直接跑 TS）、Yarn 4 和 Rust（含 Cargo）。
 
 ```bash
+rustup target add wasm32-unknown-unknown
 yarn install
 ```
 
 ```bash
-yarn build    # 类型检查 + 输出到 web/
+yarn build    # Rust → Wasm + 类型检查 + 输出到 web/
 ```
 
 ```bash
